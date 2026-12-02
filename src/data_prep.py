@@ -1,3 +1,4 @@
+# ejecutar con (desde raíz): python src/data_prep.py
 import re
 from pathlib import Path
 
