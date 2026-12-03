@@ -14,6 +14,16 @@ def top_n(S, idx, n=5):
     orden = orden[orden != idx]
     return orden[:n]
 
+# Nivel 2: Comparación frase a frase
+# el usuario elige texto_1 y texto_2, y se devuelve una matriz frase-frase
+# las canciones se parten en frases
+def matriz_frases(model, frases_1, frases_2):
+    E1 = model.encode(frases_1, normalize_embeddings=True)
+    E2 = model.encode(frases_2, normalize_embeddings=True)
+
+    # misma idea que la matriz global, pero entre líneas de dos canciones
+    return E1 @ E2.T
+
 
 # prueba
 if __name__ == "__main__":
@@ -30,12 +40,23 @@ if __name__ == "__main__":
     for j in top_n(S, i, 5):
         print(f"  {S[i, j]:.3f}  {df.loc[j, 'song']} - {df.loc[j, 'artist']} ({df.loc[j, 'main_genre']})")
 
-    # Validación: mismo artista vs. distinto artista
-    artistas = df["artist"].to_numpy()
-    mismo = artistas[:, None] == artistas[None, :]
-    np.fill_diagonal(mismo, False)
-    distinto = ~mismo
-    np.fill_diagonal(distinto, False)
+    #  Prueba matriz frase a frase
+    from embeddings import cargar_modelo
+    from segment import segmentar
+    
+    model = cargar_modelo()
 
-    print("Mismo artista:   ", S[mismo].mean())
-    print("Distinto artista:", S[distinto].mean())
+    # texto_1 = canción 0; texto_2 = su canción más similar
+    j = top_n(S, i, 1)[0]
+    frases_1 = segmentar(df.loc[i, "lyrics"])
+    frases_2 = segmentar(df.loc[j, "lyrics"])
+
+    M = matriz_frases(model, frases_1, frases_2)
+    print("Forma de M:", M.shape)
+
+    # argmax() da la posición del máximo como si la matriz fuera una lista plana;
+    # unravel_index la convierte de vuelta a coordenadas (fila, columna).
+    fi, fj = np.unravel_index(M.argmax(), M.shape)
+    print(f"Par más similar ({M[fi, fj]:.3f}):")
+    print("  texto_1:", frases_1[fi])
+    print("  texto_2:", frases_2[fj])
