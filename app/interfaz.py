@@ -1,12 +1,5 @@
-"""
-    streamlit run app/interfaz.py
+#streamlit run app/interfaz.py
 
-Pestañas:
-        1 · Explorar   → lista de títulos + visor de letra, elegir texto_1
-        2 · Nivel 1    → n canciones más similares a texto_1, elegir texto_2
-        3 · Nivel 2    → heatmap frase–frase entre texto_1 y texto_2, clic en celda (i, j)
-    🌐 Matriz global   → heatmap canción–canción, clic en celda → comparación frase–frase
-"""
 
 import sys
 from pathlib import Path
