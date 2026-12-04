@@ -316,5 +316,15 @@ with tab_glob:
                     st.session_state.g_last = par
             except (KeyError, TypeError, ValueError, IndexError):
                 pass
+            
+        # Selectores del par: muestran la celda que se clicó y permiten
+        # elegir el par a mano si el clic en el heatmap no funciona.
+        a1, a2 = st.columns(2)
+        a = a1.selectbox("Canción A (fila)", ids, key="g_a", format_func=titulo)
+        b = a2.selectbox("Canción B (columna)", ids, key="g_b", format_func=titulo)
+
+        # Reutiliza la misma vista frase a frase del Nivel 2 con ese par.
+        st.divider()
+        render_comparacion(a, b, "glob")
 
 
